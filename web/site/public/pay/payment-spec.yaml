@@ -11,7 +11,7 @@ info:
     \ statements</li><li>Generate account transactions reports</li></ul>\n<p>All requests\
     \ must include a BC Registries issued API key.</p>\n<p>All requests must include\
     \ an Account ID.</p>"
-  version: "1.0.3"
+  version: "2.2.2"
   contact:
     name: "BC Registries"
 servers:
@@ -98,6 +98,8 @@ paths:
                     serviceFees: 0
                     tax:
                       gst: 0
+                      filingFeeGst: 0
+                      serviceFeeGst: 0
                       pst: 0
                     total: 30
                 /api/v1/fees/BC/BCINC:
@@ -110,6 +112,8 @@ paths:
                     serviceFees: 1.5
                     tax:
                       gst: 0
+                      filingFeeGst: 0
+                      serviceFeeGst: 0
                       pst: 0
                     total: 351.5
                 /api/v1/fees/BC/BCADD:
@@ -122,6 +126,8 @@ paths:
                     serviceFees: 1.5
                     tax:
                       gst: 0
+                      filingFeeGst: 0
+                      serviceFeeGst: 0
                       pst: 0
                     total: 21.5
                 /api/v1/fees/BC/BCINC?priority=true&futureEffective=true:
@@ -134,8 +140,24 @@ paths:
                     serviceFees: 1.5
                     tax:
                       gst: 0
+                      filingFeeGst: 0
+                      serviceFeeGst: 0
                       pst: 0
                     total: 551.5
+                GST applied (illustrative):
+                  value:
+                    filingFees: 350
+                    filingType: "Incorporation"
+                    filingTypeCode: "BCINC"
+                    futureEffectiveFees: 0
+                    priorityFees: 0
+                    serviceFees: 1.5
+                    tax:
+                      gst: 17.58
+                      filingFeeGst: 17.5
+                      serviceFeeGst: 0.08
+                      pst: 0
+                    total: 369.08
         "400":
           description: "BadRequest"
           content:
@@ -219,7 +241,10 @@ paths:
       description: "Create invoice records. This will create transaction records in\
         \ payment system based on account settings. Below payment methods are decided\
         \ based on the account preference.\n<ul><li>Credit Card</li><li>Pre Authorized\
-        \ Debit</li><li>Online Banking</li></ul>"
+        \ Debit</li><li>Online Banking</li></ul>\n<p>For API key requests, if the\
+        \ account's payment method needs the user to complete payment outside the\
+        \ API (Credit Card, Online Banking), a request with fees returns 402. Requests\
+        \ with no fees are created.</p>"
       operationId: "create_transaction"
       requestBody:
         content:
@@ -309,6 +334,18 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "402":
+          description: "Payment Required. API key request with fees on an account whose\
+            \ payment method needs a payment action (Credit Card, Online Banking)."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                /api/v1/payment-requests:
+                  value:
+                    errorMessage: "API backend third party service error."
+                    rootCause: "{ \"type\": \"INVALID_PAYMENT_METHOD\" }"
       parameters:
       - schema:
           type: "string"
@@ -1332,7 +1369,13 @@ components:
       properties:
         gst:
           type: "number"
-          description: "Good Services Tax"
+          description: "Total Goods and Services Tax (filingFeeGst + serviceFeeGst)"
+        filingFeeGst:
+          type: "number"
+          description: "GST on the filing fees (filing, priority and future effective fees)"
+        serviceFeeGst:
+          type: "number"
+          description: "GST on the service fees"
         pst:
           type: "number"
           description: "Provincial Sales Tax"
@@ -1363,7 +1406,7 @@ components:
           description: "Priority Fees"
         total:
           type: "number"
-          description: "Total"
+          description: "Total, including fees, service fees and GST"
       title: "Fee"
       description: "<p> Object to return fee information. </p>"
     PaymentRequest:
@@ -1539,6 +1582,9 @@ components:
         serviceFees:
           type: "number"
           description: "service fees"
+        gst:
+          type: "number"
+          description: "Total GST for the invoice (filing fees and service fees). Omitted when 0."
         total:
           type: "number"
         statusCode:
@@ -1635,6 +1681,13 @@ components:
           type: "number"
         gst:
           type: "number"
+          description: "Total GST for the line item (statutoryFeesGst + serviceFeesGst)"
+        statutoryFeesGst:
+          type: "number"
+          description: "GST on the filing fees. Omitted when 0."
+        serviceFeesGst:
+          type: "number"
+          description: "GST on the service fees. Omitted when 0."
         priorityFees:
           type: "number"
         pst:

@@ -156,6 +156,11 @@ API accounts using pre-authorized debit do not require user action. Settlement i
     <td>1.0.0</td>
     <td>Initial version</td>
   </tr>
+  <tr>
+    <td>2026-12-04</td>
+    <td>2.2.2</td>
+    <td>GST breakdown: <code>filingFeeGst</code> and <code>serviceFeeGst</code> on fees, <code>statutoryFeesGst</code> and <code>serviceFeesGst</code> on invoice line items, <code>gst</code> on invoices; 402 Payment Required for API key payment requests on Credit Card or Online Banking accounts</td>
+  </tr>
 </table>
 
 ---

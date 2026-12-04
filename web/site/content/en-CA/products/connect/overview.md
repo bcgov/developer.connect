@@ -182,6 +182,11 @@ View the definition and select a path to try it out. To submit a request you wil
     <th>Description</th>
   </tr>
   <tr>
+    <td>2026-12-04</td>
+    <td>3.1.0</td>
+    <td>Spec version now matches the SBC Connect service version. No API changes.</td>
+  </tr>
+  <tr>
     <td>2026-07-15</td>
     <td>1.0.3</td>
     <td>Added Account Linking sections.</td>
