@@ -173,4 +173,8 @@ Updates of note to this page are recorded here.
     <td>2026-11-12</td>
     <td>Update API Specification: match the Sandbox Postman collection, two-step business creation, filing header rules for API users, resolution dates as objects, document the directors, share classes, resolutions, aliases, tasks, comments and single filing endpoints, remove business search</td>
   </tr>
+  <tr>
+    <td>2026-12-08</td>
+    <td>Update API Specification: note on submit new filing that future effective filings block other filings and Change of Address takes effect at 12:01 AM Pacific the next day for Business Corporations Act businesses</td>
+  </tr>
 </table>
